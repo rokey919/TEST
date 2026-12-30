@@ -1,4 +1,5 @@
-const cacheName='miweb2-'+self.registration.scope
+self.addEventListener('install',()=>self.skipWaiting())
+const cacheName='miweb21-'+self.registration.scope
 const files=['./','./index.html','./icon.png','./manifest.webmanifest'].map(p=>new URL(p,self.registration.scope).href)
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)))
 self.onfetch=e=>{

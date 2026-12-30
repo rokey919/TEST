@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="米字"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><title>V2 · 米字 · 嘸蝦米試打室</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="米字"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><title>V2.1 · 米字 · 嘸蝦米試打室</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:920px;padding:5vh 4%;background:#f5f5ee;color:#193c36;font:16px/1.65 "Microsoft JhengHei",sans-serif}header,.bar,footer,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{margin-bottom:28px}strong{font-size:21px}i{background:#145d51;color:white;font:bold 26px/45px serif;text-align:center;width:45px;border-radius:14px}small,footer{color:#536c65;font-size:14px}.end{margin-left:auto}h1{font-size:clamp(25px,4vw,36px);margin:0}p{margin:6px 0 20px}main{background:white;border:1px solid #d6dfd8;border-radius:20px;overflow:hidden;box-shadow:0 10px 28px #1744380a}.bar,footer{padding:12px 18px}button,kbd{font:inherit;border:1px solid #d8e1dc;color:inherit;background:white;border-radius:9px;padding:6px 12px;cursor:pointer}button:hover,button:active{background:#fff0bc}button.primary,#mode{background:#145d51;color:white;border:0}textarea{font:26px/1.6 inherit;font-family:inherit;font-size:26px;line-height:1.6;width:100%;min-height:165px;border:none;resize:vertical;padding:15px 22px;color:inherit;outline-offset:-3px;outline-color:#92c8b5}#strip{background:#e4f1eb;min-height:76px;padding:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#code{font:bold 21px monospace;letter-spacing:2px;overflow-wrap:anywhere}#choices{display:flex;flex-wrap:wrap;gap:6px}#choices button{font-size:20px}#keys{padding:16px 2%;background:#edf0ec}.row{justify-content:center;flex-wrap:nowrap;gap:5px;margin:5px 0}.row button{width:9%;padding:9px 0;box-shadow:0 2px #ced7d2}.row button.wide{width:22%}.row button.space{width:46%;background:#ffdf83}kbd{font:15px monospace;padding:4px 7px;cursor:auto}details{margin:18px 0}summary{cursor:pointer}#msg{color:#99430f} @media(max-width:540px){body{padding:15px 2%}.bar,footer{padding:10px;gap:5px}button{padding:6px 9px}.row{gap:3px}header{margin-bottom:12px}}
 
@@ -13,11 +13,12 @@ body.dark{background:#10201f;color:#eff8f5;color-scheme:dark}
 @media(max-width:600px),(max-height:540px){body{padding-top:9px}header{margin-bottom:8px}h1{font-size:21px}i{line-height:35px;width:35px}p{font-size:14px;margin:4px 0 10px}textarea{min-height:95px;height:115px;padding:10px}#strip{min-height:51px;padding:8px;font-size:14px}#keys{padding:3px}#choices button{padding:4px 8px}.bar{padding:6px;gap:5px;font-size:14px}#status{font-size:12px}footer{padding:6px 12px}}
 @media(orientation:landscape) and (max-height:540px){header,h1,h1+p{display:none}textarea{height:78px;min-height:65px}.row button{padding:3px}}
 </style>
-<header><i>米</i><strong>米字試打室</strong><small class=end>V2.0　·　本機查碼</small></header>
+<header><i>米</i><strong>米字試打室</strong><small class=end>V2.1　·　本機查碼</small></header>
 <h1>嘸蝦米鍵盤測試</h1>
 <p>實體鍵盤請切到英文，再試打 <kbd>pns</kbd> <kbd>空白</kbd> <kbd>gz</kbd> <kbd>空白</kbd>　得到「你好」。</p>
 <main><div class=bar><button id=mode>中 · 字碼</button><small id=status></small><button class=end id=load>載入字表</button><input type=file id=file hidden accept=".cin,.txt"><button id=reset>重設</button></div>
 <div id=options><label><input type=checkbox id=auto>四碼唯一自動出字</label><button id=theme>深色</button><button id=toggle>收起鍵盤</button></div>
+<div id="diag" style="padding:5px 14px;font-size:14px"><label><input type="checkbox" id="direct">實體鍵盤直讀</label>　<span id="signal">點試打區後按 P</span></div>
 <textarea id=out inputmode="none" autocorrect="off" autocapitalize="off" spellcheck=false placeholder="點這裡開始輸入…" aria-label="試打區"></textarea>
 <div id=strip aria-live=polite><span id=code></span><div id=choices></div></div><div id=punct></div><div id=keys></div>
 <footer><span id=count>0 字</span><span id=msg role=status></span><button class=end id=clear>清空</button><button id=copy class=primary>複製文字</button></footer></main>
@@ -60,7 +61,43 @@ function key(k){
  else return k.length===1
  render();return true
 }
-out.onkeydown=e=>{if(!e.isComposing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&key(e.key))e.preventDefault()}
+
+const direct=$('direct'), signal=$('signal')
+direct.checked=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+out.readOnly=direct.checked
+direct.onchange=()=>{
+ cancel();out.readOnly=direct.checked
+ signal.textContent='點試打區後按 P';out.focus()
+}
+const physical={Space:' ',Comma:',',Period:'.',Semicolon:';',Enter:'Enter',NumpadEnter:'Enter',Backspace:'Backspace',Escape:'Escape',F2:'F2',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',Delete:'Delete'}
+out.oncompositionstart=()=>{signal.textContent='系統組字中，請開啟直讀'}
+out.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(!direct.checked){
+  signal.textContent=e.isComposing||e.keyCode===229?'系統組字中，請開啟直讀':'一般模式'
+  if(!e.isComposing&&key(e.key))e.preventDefault()
+  return
+ }
+ let k=e.key
+ if(/^Key[A-Z]$/.test(e.code))k=e.shiftKey?e.code.slice(-1):e.code.slice(-1).toLowerCase()
+ else if(/^(Digit|Numpad)[0-9]$/.test(e.code)&&!e.shiftKey)k=e.code.slice(-1)
+ else if(Object.prototype.hasOwnProperty.call(physical,e.code)&&(!e.shiftKey||physical[e.code].length>1))k=physical[e.code]
+ signal.textContent=(e.code||'無鍵位')+(e.isComposing?' · 組字中':'')
+ if(!k||k==='Process'||k==='Unidentified'||/[ㄅ-ㄩ]/.test(k)){
+  signal.textContent='無法辨識鍵位，請用頁面按鍵';return
+ }
+ if(key(k)){e.preventDefault();return}
+ const a=out.selectionStart,b=out.selectionEnd
+ if(k==='Backspace'||k==='Delete'){
+  e.preventDefault()
+  if(a===b){
+   if(k==='Backspace')out.selectionStart=a-(Array.from(out.value.slice(0,a)).pop()||'').length
+   else out.selectionEnd=b+(Array.from(out.value.slice(b))[0]||'').length
+  }
+  send('')
+ }else if(k==='Enter'||k.length===1){e.preventDefault();send(k==='Enter'?'\n':k)}
+}
+
 out.oninput=cancel
 for(const [i,line] of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM',''].entries()){
  let row=document.createElement('div');row.className='row';row.id='r'+i;$('keys').append(row)
