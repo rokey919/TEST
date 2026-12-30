@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="米字"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><title>V2 · 米字 · 嘸蝦米試打室</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:920px;padding:5vh 4%;background:#f5f5ee;color:#193c36;font:16px/1.65 "Microsoft JhengHei",sans-serif}header,.bar,footer,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{margin-bottom:28px}strong{font-size:21px}i{background:#145d51;color:white;font:bold 26px/45px serif;text-align:center;width:45px;border-radius:14px}small,footer{color:#536c65;font-size:14px}.end{margin-left:auto}h1{font-size:clamp(25px,4vw,36px);margin:0}p{margin:6px 0 20px}main{background:white;border:1px solid #d6dfd8;border-radius:20px;overflow:hidden;box-shadow:0 10px 28px #1744380a}.bar,footer{padding:12px 18px}button,kbd{font:inherit;border:1px solid #d8e1dc;color:inherit;background:white;border-radius:9px;padding:6px 12px;cursor:pointer}button:hover,button:active{background:#fff0bc}button.primary,#mode{background:#145d51;color:white;border:0}textarea{font:26px/1.6 inherit;font-family:inherit;font-size:26px;line-height:1.6;width:100%;min-height:165px;border:none;resize:vertical;padding:15px 22px;color:inherit;outline-offset:-3px;outline-color:#92c8b5}#strip{background:#e4f1eb;min-height:76px;padding:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#code{font:bold 21px monospace;letter-spacing:2px;overflow-wrap:anywhere}#choices{display:flex;flex-wrap:wrap;gap:6px}#choices button{font-size:20px}#keys{padding:16px 2%;background:#edf0ec}.row{justify-content:center;flex-wrap:nowrap;gap:5px;margin:5px 0}.row button{width:9%;padding:9px 0;box-shadow:0 2px #ced7d2}.row button.wide{width:22%}.row button.space{width:46%;background:#ffdf83}kbd{font:15px monospace;padding:4px 7px;cursor:auto}details{margin:18px 0}summary{cursor:pointer}#msg{color:#99430f} @media(max-width:540px){body{padding:15px 2%}.bar,footer{padding:10px;gap:5px}button{padding:6px 9px}.row{gap:3px}header{margin-bottom:12px}}
+
+body{font-family:-apple-system,"Microsoft JhengHei",sans-serif;padding-bottom:env(safe-area-inset-bottom,24px)}
+button{touch-action:manipulation;cursor:pointer}#punct{display:flex;gap:5px;padding:6px 12px;overflow:auto;background:#edf0ec}#punct button{flex:1;min-width:40px}
+#options{padding:6px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:15px}
+input{accent-color:#145d51}#keys[hidden]{display:none}#msg{overflow-wrap:anywhere}
+body.dark{background:#10201f;color:#eff8f5;color-scheme:dark}
+.dark main,.dark textarea,.dark button,.dark kbd{background:#203534;color:#eff8f5;border-color:#415956}
+.dark small,.dark footer,.dark #msg{color:#baddd2}.dark #strip,.dark #keys,.dark #punct{background:#152927}
+.dark .row button{box-shadow:none}.dark button.space,.dark button.primary,.dark #mode{background:#ffdf83;color:#193c36}
+@media(max-width:600px),(max-height:540px){body{padding-top:9px}header{margin-bottom:8px}h1{font-size:21px}i{line-height:35px;width:35px}p{font-size:14px;margin:4px 0 10px}textarea{min-height:95px;height:115px;padding:10px}#strip{min-height:51px;padding:8px;font-size:14px}#keys{padding:3px}#choices button{padding:4px 8px}.bar{padding:6px;gap:5px;font-size:14px}#status{font-size:12px}footer{padding:6px 12px}}
+@media(orientation:landscape) and (max-height:540px){header,h1,h1+p{display:none}textarea{height:78px;min-height:65px}.row button{padding:3px}}
+</style>
+<header><i>米</i><strong>米字試打室</strong><small class=end>V2.0　·　本機查碼</small></header>
+<h1>嘸蝦米鍵盤測試</h1>
+<p>實體鍵盤請切到英文，再試打 <kbd>pns</kbd> <kbd>空白</kbd> <kbd>gz</kbd> <kbd>空白</kbd>　得到「你好」。</p>
+<main><div class=bar><button id=mode>中 · 字碼</button><small id=status></small><button class=end id=load>載入字表</button><input type=file id=file hidden accept=".cin,.txt"><button id=reset>重設</button></div>
+<div id=options><label><input type=checkbox id=auto>四碼唯一自動出字</label><button id=theme>深色</button><button id=toggle>收起鍵盤</button></div>
+<textarea id=out inputmode="none" autocorrect="off" autocapitalize="off" spellcheck=false placeholder="點這裡開始輸入…" aria-label="試打區"></textarea>
+<div id=strip aria-live=polite><span id=code></span><div id=choices></div></div><div id=punct></div><div id=keys></div>
+<footer><span id=count>0 字</span><span id=msg role=status></span><button class=end id=clear>清空</button><button id=copy class=primary>複製文字</button></footer></main>
+<details open><summary>按鍵與字表說明</summary>
+<p>空白選首字，數字 1–9 選字，左右方向鍵翻頁，Esc 取消組字，退格逐碼刪除。F2 切換中英文。沒有候選字時可按 Enter 送出原碼。</p>
+<p>範例包含 pns 你、gz 好、oao 哈、aop 命，以及 aa 的兩個示範候選字「示、範」。可載入自己有權使用的 UTF-8 或 Big5 字表，需含 %chardef begin 和 %chardef end。支援英文字母、逗號、句點和分號組碼，採完全符合查詢。匯入的字表會儲存在此瀏覽器，按重設可清除。輸入內容不保存。四碼有重碼時請手動選字。iPhone 請先加入主畫面，再從主畫面開啟匯入字表。</p></details>
+<script>
+const $=id=>document.getElementById(id),out=$('out'),demo=new Map([['pns',['你']],['gz',['好']],['oao',['哈']],['aop',['命']],['aa',['示','範']]])
+let table=demo,code='',page=0,zh=true
+function btn(parent,title,fn,cls=''){
+ const b=document.createElement('button');b.textContent=title;b.className=cls;b.onmousedown=e=>e.preventDefault();b.onclick=()=>{fn();out.focus()};$(parent).append(b);return b}
+function render(){
+ $('count').textContent=Array.from(out.value).length+' 字'
+ $('status').textContent=(table===demo?'範例':'自訂')+' · '+table.size+' 組碼'
+ $('mode').textContent=zh?'中 · 字碼':'英 · 直接輸入'
+ $('code').textContent=code.toUpperCase()
+ const a=table.get(code)||[],c=$('choices');c.replaceChildren()
+ if(!code)c.textContent=zh?'等待輸入　·　空白選首字，數字鍵選字':'英文模式　·　F2 切換回中文'
+ else if(!a.length)c.textContent='尚無候選字，請繼續輸入或按 Esc'
+ else {
+ a.slice(page*9,page*9+9).forEach((w,i)=>btn('choices',(i+1)+' '+w,()=>send(w),i?'':'primary'))
+ if(a.length>9){btn('choices','‹',()=>key('ArrowLeft'));c.append(' '+(page+1)+' / '+Math.ceil(a.length/9)+' ');btn('choices','›',()=>key('ArrowRight'))}
+ }}
+function cancel(){code='';page=0;render()}
+function send(s){out.setRangeText(s,out.selectionStart,out.selectionEnd,'end');cancel()}
+function key(k){
+ $('msg').textContent=''
+ if(k==='F2'){zh=!zh;cancel();return true}
+ if(!zh)return false
+ if(/^[a-z.,;]$/i.test(k)){code+=k.toLowerCase();page=0
+ if($('auto').checked&&code.length===4&&table.get(code)?.length===1)send(table.get(code)[0])
+ else render();return true}
+ if(!code)return false
+ const a=table.get(code)||[]
+ if(k==='Backspace'){code=code.slice(0,-1);page=0}
+ else if(k==='Escape')cancel()
+ else if(k==='Enter')send(code)
+ else if(k==='ArrowLeft'||k==='ArrowRight')page=Math.max(0,Math.min(Math.ceil(a.length/9)-1,page+(k==='ArrowLeft'?-1:1)))
+ else if(k===' '||/^[1-9]$/.test(k)){const w=a[9*page+(k===' '?0:Number(k)-1)];if(w)send(w);else $('msg').textContent='沒有此候選字'}
+ else return k.length===1
+ render();return true
+}
+out.onkeydown=e=>{if(!e.isComposing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&key(e.key))e.preventDefault()}
+out.oninput=cancel
+for(const [i,line] of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM',''].entries()){
+ let row=document.createElement('div');row.className='row';row.id='r'+i;$('keys').append(row)
+ for(const l of line)btn(row.id,l,()=>{if(!key(l))send(l.toLowerCase())})
+}
+btn('r2','⌫',()=>{if(!key('Backspace')){if(out.selectionStart===out.selectionEnd)out.selectionStart=Array.from(out.value.slice(0,out.selectionStart)).slice(0,-1).join('').length;send('')}})
+btn('r3','Esc',cancel,'wide');btn('r3','空白',()=>{if(!key(' '))send(' ')},'space');btn('r3','換行',()=>{if(!key('Enter'))send('\n')},'wide')
+$('mode').onclick=()=>{key('F2');out.focus()}
+$('clear').onclick=()=>{out.value='';cancel();out.focus()}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);$('msg').textContent='已複製'}catch{out.select();$('msg').textContent='請按 Ctrl+C'}}
+$('reset').onclick=()=>{if(table!==demo&&!confirm('清除這台裝置儲存的字表並還原範例？'))return
+ table=demo;cancel();$('msg').textContent=''
+ try{localStorage.removeItem('mi2.table')}catch{$('msg').textContent='無法清除本機儲存'}out.focus()}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value=''
+ try{
+ const bytes=await f.arrayBuffer();let src
+ try{src=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{src=new TextDecoder('big5',{fatal:true}).decode(bytes)}
+ const t=new Map();let active=false,end=false
+ for(const line of src.split(/[\r\n]+/)){
+ const [raw,w]=line.trim().split(/\s+/);if(!w)continue
+ const k=raw.toLowerCase()
+ if(k==='%chardef'){if(active&&w.toLowerCase()==='end'){end=true;break}active=w.toLowerCase()==='begin';continue}
+ if(active&&/^[a-z.,;]+$/.test(k)){if(!t.has(k))t.set(k,[]);if(!t.get(k).includes(w))t.get(k).push(w)}
+ }
+ if(!end||!t.size)throw Error()
+ table=t;zh=true;cancel();$('msg').textContent='字表已載入'
+ try{localStorage.setItem('mi2.table',JSON.stringify([...t]));$('msg').textContent='已儲存字表'}catch{try{localStorage.removeItem('mi2.table')}catch{}$('msg').textContent='本次可用，瀏覽器無法儲存'}
+ }catch{$('msg').textContent='無法讀取，已保留原字表。請檢查格式。'}
+ out.focus()
+}
+for(const ch of '，。！？、：「」；（）')btn('punct',ch,()=>{if(code&&!table.has(code))return;if(code)send(table.get(code)[page*9]);send(ch)})
+function pref(k,v){try{if(v!==undefined)localStorage.setItem('mi2.'+k,v);return localStorage.getItem('mi2.'+k)}catch{return null}}
+function dark(on){document.body.classList.toggle('dark',on);$('theme').textContent=on?'淺色':'深色'}
+dark((pref('dark')??String(matchMedia('(prefers-color-scheme: dark)').matches))==='true')
+$('theme').onclick=()=>{const on=!document.body.classList.contains('dark');pref('dark',on);dark(on);out.focus()}
+$('auto').checked=pref('auto')==='true'
+$('auto').onchange=()=>{pref('auto',$('auto').checked);out.focus()}
+$('toggle').onclick=()=>{$('keys').hidden=!$('keys').hidden;$('toggle').textContent=$('keys').hidden?'顯示鍵盤':'收起鍵盤';out.focus()}
+try{const saved=pref('table');if(saved)table=new Map(JSON.parse(saved))}catch{$('msg').textContent='請重新載入字表'}
+if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('msg').textContent='離線快取未啟用'})
+out.focus()
+render()
+</script></html>
